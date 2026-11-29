@@ -45,6 +45,7 @@ for _, item in ipairs(doc.meta.entries) do
         local p = S(dep):gsub("^/+", "")
         local href = p:gsub("%.qmd", ".html"):gsub("%.md", ".html")
         local label = p:gsub("^roadmap/", ""):gsub("%.qmd", ""):gsub("%.md", "")
+        href = href:gsub("%(", "%%28"):gsub("%)", "%%29")
         table.insert(links, string.format("[`%s`](%s)", label, prefix .. href))
       end
       table.insert(lines, "- **Depends**: " .. table.concat(links, ", "))
