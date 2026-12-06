@@ -1,27 +1,41 @@
 ---
 name: TinyTau Blueprint Navigation
-description: Navigate Blueprint/ and formalization status using progressive disclosure via `lake exe vbp query`.
+description: Crash course on the VersoBlueprint formalization state machine and progressive navigation via `lake exe vbp query`.
 ---
 
-Avoid reading entire `Blueprint/` trees or generated HTML. Use `lake exe vbp query` (all commands output structured JSON from `_out/site`; run `lake exe vbp build` first when sources changed) to drill down from overview to the exact target:
+## VersoBlueprint State Machine (Crash Course)
 
-1. **Overview & Backlog (Coarse)**:
-   - `lake exe vbp query stats` — overall formalization counts and progress.
-   - `lake exe vbp query prose-backlog` — unformalized nodes with `readyForFormalization`, `openPrerequisites`, and `blockingDownstream` (best starting point for picking the next `Feat` target).
-   - `lake exe vbp query work-queue` — prioritized actionable queue across the blueprint.
-   - `lake exe vbp check` — validate blueprint integrity (missing targets, cycles, errors).
-   - `lake exe vbp query labels` / `owners` / `tags` — lightweight indexes when you only need names or grouping.
+`lake exe vbp build` compiles `Blueprint/` and `<ProjectName>/` into `_out/site/`, producing both the HTML blueprint site and a structured index. Each blueprint node moves through four states tracked in that index:
 
-2. **Target Scoping & Frontier (Neighborhood)**:
-   - `lake exe vbp query frontier <label>` — traverse `<label>`'s dependency closure, partition prerequisites into actionable/blocked/complete/unresolved, and emit bounded `nextActions`.
-   - `lake exe vbp query uses <label>` / `used-by <label>` — inspect only direct prerequisites or downstream dependents.
-   - `lake exe vbp query status <label>` — check one node's formalization verdict (`complete`, `sorry`, etc.).
-   - `lake exe vbp query search <text>` / `code <decl>` — find nodes by keyword or reverse-lookup from a Lean declaration name.
+| State | Meaning | Typical `vbp query` signal |
+| --- | --- | --- |
+| **Prose-only** | Statement exists in `Blueprint/`, no Lean declaration attached via `blueprint_attach` yet. | Listed in `prose-backlog` (`readyForFormalization: true` once prerequisites are done); `frontier` emits `formalize-prose`. |
+| **Statement formalized (`sorry`)** | Lean declaration exists in `<ProjectName>/` and is attached via `blueprint_attach`, but its proof/body still uses `sorry`. | Listed in `work-queue`; `frontier` emits `complete-native-proof` (or `complete-native-implementation`). |
+| **Locally complete** | This node's own Lean declaration is sorry-free, but at least one upstream dependency is still unformalized or uses `sorry`. | `nativeLocallyComplete: true`, `state != "complete"`; `frontier` points to the blocking prerequisite (`resolve-dependency-sorry`). |
+| **Complete** | This node and all of its transitive dependencies are formalized without `sorry` or non-standard axioms. | `state: "complete"`, `requiredComplete: true`. |
 
-3. **Node Details (Compact First)**:
-   - `lake exe vbp query node-compact <label>` — authored metadata, source locations, uses, declarations, and status *without* heavy rendered HTML payloads (prefer this over `node <label>`).
-   - `lake exe vbp query node <label>` — full node payload only when rendered HTML or full metadata is explicitly needed.
+For full details on the realization model, graph semantics, and CLI schema, see the upstream VersoBlueprint documentation:
+- [VersoBlueprint Manual](https://github.com/leanprover/verso-blueprint/blob/v4.37.0/doc/MANUAL.md)
+- [VersoBlueprint CLI & Query API](https://github.com/leanprover/verso-blueprint/blob/v4.37.0/doc/API.md)
+- [Realization Model](https://github.com/leanprover/verso-blueprint/blob/v4.37.0/doc/design/REALIZATION_MODEL.md)
 
-4. **Read Only Relevant Sources**:
-   - In `Blueprint/`, distinguish human-generated modules (read-only) from AI companion modules (`*AI.lean`, which hold `blueprint_attach` bindings and supplementary exposition). Open only the relevant `:::theorem` / `:::lemma_` / `:::definition` / `:::proof` blocks for your target and its direct dependencies.
-   - In `<ProjectName>/`, open only the Lean files defining or proving those direct dependencies.
+## Progressive Navigation (`lake exe vbp query`)
+
+`lake exe vbp query` reads the `_out/site/` index directly (instant JSON, no Lean recompilation; run `lake exe vbp build` first when sources changed). Drill down from coarse to fine instead of reading entire `Blueprint/` trees:
+
+1. **Overview & Next Target**:
+   - `lake exe vbp query stats` — global counts across states.
+   - `lake exe vbp query prose-backlog` — prose-only nodes awaiting Lean statements (check `readyForFormalization` and `blockingDownstream`).
+   - `lake exe vbp query work-queue` — prioritized actionable queue across both prose-only and `sorry` nodes.
+
+2. **Dependency Frontier**:
+   - `lake exe vbp query frontier <label>` — traverses `<label>`'s prerequisite closure, partitions dependencies into actionable / blocked / complete / unresolved, and lists concrete `nextActions`.
+
+3. **Compact Node Details**:
+   - `lake exe vbp query node-compact <label>` — source locations, attached Lean declarations, uses, and status *without* heavy rendered HTML payloads (prefer this over `node <label>`).
+
+4. **Open Only Relevant Sources**:
+   - In `Blueprint/`, distinguish human-generated files (read-only) from `*AI.lean` companion files (which hold `blueprint_attach` bindings and supplementary exposition). Open only the blocks for your target and its direct dependencies.
+   - In `<ProjectName>/`, open only the Lean modules defining or proving those direct dependencies.
+
+Single-point helpers when needed: `uses <label>`, `used-by <label>`, `status <label>`, `search <text>`, `code <decl>`, `labels`, and `lake exe vbp check`.
