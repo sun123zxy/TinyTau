@@ -15,7 +15,6 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 Blueprint/
   Arithmetic.lean       # Synced from upstream AST (read-only for AI)
   ArithmeticAI.lean     # `blueprint_attach` bindings + optional supplementary Verso notes
-  figure.png            # Optional human asset synced alongside chapters (read-only for AI)
 Blueprint.lean          # Root VersoBlueprint index
 ```
 

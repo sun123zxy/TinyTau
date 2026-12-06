@@ -35,7 +35,6 @@ Blueprint/                     # Superset of human-authored blueprint files (Ver
   Area1/
     Subtopic.lean              # Human-authored document (read-only for AI)
     SubtopicAI.lean            # AI-maintained bindings & notes for `Subtopic.lean`
-    figure.png                 # Human asset synced alongside chapters (read-only for AI)
   Foundations/                 # AI may freely create new directories
     ExtraAI.lean               # Standalone AI-maintained supplementary theory
 Blueprint.lean                 # Top-level VersoBlueprint index
