@@ -20,6 +20,8 @@ jobs:
         with:
           version: '3.14'
       - name: Verify Blueprint/ human-generated files
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .tinytau/scripts/sync.py check
 
   lean:
