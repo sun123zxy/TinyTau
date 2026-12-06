@@ -15,6 +15,7 @@ The human repository (`human-repo` in [`.tinytau/config.yml`](/.tinytau/config.y
     }
     ```
   - Each listed `.json` file is a standard Pandoc JSON AST compatible with Pandoc 3.x and [`pandoc-verso`](https://github.com/sun123zxy/pandoc-verso).
+  - Any other regular files in the archive are copied verbatim into `Blueprint/` at their relative archive path.
 
 ## Module Path Mapping
 
