@@ -16,8 +16,9 @@ human-branch: human-blueprint
 sync-min-interval: 12
 
 # Whether the worker checks for and bumps the upstream TauCeti dependency.
-# When true, Bump triggers only when TauCeti has a newer stable Lean release
-# tag (v<major>.<minor>.<patch>, excluding -rc* prereleases).
+# When true, Bump triggers when TauCeti has a newer compatible Lean release
+# tag (stable `v<major>.<minor>.<patch>` or `-rc<n>`), or when PandocVerso /
+# VersoBlueprint has a newer compatible revision on the current toolchain.
 # Set to false to disable automatic bumps.
 bump: true
 
