@@ -35,10 +35,11 @@ Blueprint/                     # Superset of human-authored blueprint files (Ver
   Area1/
     Subtopic.lean              # Human-authored document (read-only for AI)
     SubtopicAI.lean            # AI-maintained bindings & notes for `Subtopic.lean`
+    figure.png                 # Human asset synced alongside chapters (read-only for AI)
   Foundations/                 # AI may freely create new directories
     ExtraAI.lean               # Standalone AI-maintained supplementary theory
-  Assets/                      # Local assets synced from upstream (read-only for AI)
 Blueprint.lean                 # Top-level VersoBlueprint index
+BlueprintMain.lean             # VersoBlueprint generator entry point (used by `lake exe vbp build`)
 Library/                       # AI-maintained pure Lean 4 library
 Library.lean                   # Lean 4 entrypoint for your library
 AGENTS.md                      # Entry point for your AI agent

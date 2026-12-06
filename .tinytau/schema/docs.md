@@ -5,7 +5,7 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 
 ## Layout and Ownership
 
-- **Human-generated files (strictly read-only for AI)**: every `.lean` file under `Blueprint/` whose stem does **not** end with `AI`, plus everything under `Blueprint/Assets/` (synced mechanically per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)).
+- **Human-generated files (strictly read-only for AI)**: every file under `Blueprint/` except `.lean` files whose stem ends with `AI` (synced mechanically per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)).
 - **AI-maintained blueprint files**: companion and supplementary modules under `Blueprint/` whose stem ends with `AI` (e.g. `Blueprint/ArithmeticAI.lean`, `Blueprint/Foundations/ExtraAI.lean`), plus the root `Blueprint.lean`.
 - **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`.
 
@@ -15,7 +15,7 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 Blueprint/
   Arithmetic.lean       # Synced from upstream AST (read-only for AI)
   ArithmeticAI.lean     # `blueprint_attach` bindings + optional supplementary Verso notes
-  Assets/               # Synced from upstream AST (read-only for AI)
+  figure.png            # Optional human asset synced alongside chapters (read-only for AI)
 Blueprint.lean          # Root VersoBlueprint index
 ```
 

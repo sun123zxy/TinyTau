@@ -15,7 +15,7 @@ The human repository (`human-repo` in [`.tinytau/config.yml`](/.tinytau/config.y
     }
     ```
   - Each listed `.json` file is a standard Pandoc JSON AST compatible with Pandoc 3.x and [`pandoc-verso`](https://github.com/sun123zxy/pandoc-verso).
-  - Any other regular files in the archive (figures, diagrams, etc.) are copied verbatim under `Blueprint/Assets/`.
+  - Any other regular files in the archive (figures, diagrams, etc.) are copied verbatim into `Blueprint/` at their relative archive path.
 
 ## Module Path Mapping
 
@@ -26,4 +26,4 @@ Each path in `manifest.json` maps deterministically to a read-only Lean module u
 
 ## Sync & Verification
 
-`.tinytau/scripts/sync.py sync` converts each document using the `filters/verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and records `human-commit-sha` and `human-ast-checksum` in [`.tinytau/sync.yml`](/.tinytau/sync.yml). `.tinytau/scripts/sync.py check` verifies byte-for-byte equality of all synced files under `Blueprint/` and `Blueprint/Assets/`.
+`.tinytau/scripts/sync.py sync` converts each document using the `filters/verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/` and records `human-commit-sha` and `human-ast-checksum` in [`.tinytau/sync.yml`](/.tinytau/sync.yml). `.tinytau/scripts/sync.py check` verifies byte-for-byte equality of all synced human files under `Blueprint/`.

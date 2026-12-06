@@ -192,14 +192,14 @@ def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) ->
             dest.write_text(proc.stdout, encoding="utf-8")
             modules.append("Blueprint." + ".".join((*mod_rel.parts[:-1], mod_rel.stem)))
 
-        # Copy non-JSON local assets (excluding manifest.json) into Blueprint/Assets/
+        # Copy non-document local assets (excluding manifest.json) directly into Blueprint/
         for path in sorted(extract_dir.rglob("*")):
             if not path.is_file():
                 continue
             rel = PurePosixPath(path.relative_to(extract_dir).as_posix())
             if rel == PurePosixPath("manifest.json") or rel in doc_set:
                 continue
-            dest = out_dir / "Assets" / rel
+            dest = out_dir / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(path.read_bytes())
         return modules

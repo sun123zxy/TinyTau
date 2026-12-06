@@ -42,7 +42,7 @@ Keep each commit focused on a single coherent topic that belongs in the reposito
 Keep edits under `Blueprint/` (and `.tinytau/sync.yml`) mathematically sound, properly attributed, and consistent with the Lean codebase.
 
 - **Human File Protection**:
-  - Human-generated files under `Blueprint/` (files without an `AI` stem suffix and `Blueprint/Assets/`, per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
+  - Human-generated files under `Blueprint/` (all files except `*AI.lean`, per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)) are strictly read-only except during `Sync`. The [compare-human job](/.github/workflows/ci.yml) verifies byte-for-byte equality against the AST release locked in `.tinytau/sync.yml`.
   - Never modify `.tinytau/sync.yml` or human-generated `Blueprint/` files outside `Sync`.
   - Never edit `<ProjectName>/` Lean files in a `Sync` commit.
 - **AI Companion Modules (`*AI.lean`)**:
