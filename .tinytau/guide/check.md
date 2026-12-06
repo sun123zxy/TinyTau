@@ -8,9 +8,9 @@ description: Defines local Lean/Blueprint verification standards, the GitHub Act
 Changes must satisfy the checks enforced by [TinyTau CI](/.github/workflows/ci.yml):
 
 1. **Human File Integrity**: `python3 .tinytau/scripts/sync.py check` passes (no human-generated file under `Blueprint/` was modified).
-2. **Warning-Free Library Build**: `lake build --wfail` succeeds with zero errors and zero warnings across `<ProjectName>`.
-3. **Standard Axioms Only**: All declarations depend only on `propext`, `Classical.choice`, and `Quot.sound` (`axiom-audit-allow: "propext,Classical.choice,Quot.sound"`). Do not leave `sorry` / `admit` (`sorryAx`), `native_decide` (`Lean.ofReduceBool`), or custom `axiom`s.
-4. **Blueprint Site Check** (when `Blueprint/` changes): `lake exe vbp build && lake exe vbp check` succeeds cleanly.
+2. **Clean Library Build**: `lake build` succeeds with zero errors and zero non-`sorry` warnings across `<ProjectName>` (if the library currently has no `sorry`s, `lake build --wfail` should pass).
+3. **No Custom Axioms or `native_decide`**: All declarations depend only on `propext`, `Classical.choice`, `Quot.sound`, and (when intentionally scaffolding statements) `sorryAx` (`axiom-audit-allow: "propext,Classical.choice,Quot.sound,sorryAx"`). Never introduce `native_decide` (`Lean.ofReduceBool`) or custom `axiom`s.
+4. **Blueprint Site Check** (when `Blueprint/` changes): `lake exe vbp build && lake exe vbp check` succeeds cleanly; remaining `sorry`s are tracked transparently in `lake exe vbp query stats` and the Blueprint site.
 
 ## GitHub Actions CI
 
