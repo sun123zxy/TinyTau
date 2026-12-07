@@ -31,13 +31,13 @@ Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query
 - a strictly newer `TauCeti` tag (stable or RC) exists whose `lean-toolchain` is also supported by `VersoBlueprint` and `PandocVerso`; or
 - `VersoBlueprint` or `PandocVerso` has a newer compatible revision on the current `lean-toolchain` line that provides needed features or fixes.
 
-### [Refactor](./refactor.md)
-
-Pick one cohesive cleanup: duplicate, unused, obsolete, slow, or under-generalized Lean code (especially declarations now in Mathlib or Tau Ceti), doc–code drift, or follow-ups noted in `*AI.lean`, `Sync` commits, or `Bump` commits.
-
 ### [Feat](./feat.md)
 
-Navigate `Blueprint/` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) and `lake exe vbp query` (`prose-backlog`, `work-queue`, `frontier`). Pick an actionable target—either formalizing a ready prose-only node or completing a `sorry` proof whose prerequisites are ready.
+Use `lake exe vbp query` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) (`stats` → `work-queue` / `prose-backlog` → `frontier <label>`) to pick the highest-leverage actionable target—either formalizing a ready prose-only node or completing a `sorry` proof whose prerequisites are ready.
+
+### [Refactor](./refactor.md)
+
+Use `Refactor` when there is a concrete cleanup or alignment task: explicit follow-ups left by a recent `Sync` or `Bump` commit (or noted in `*AI.lean`), duplicate/unused/obsolete Lean code (especially declarations now in Mathlib or Tau Ceti), doc–code drift, or when no actionable `Feat` target is currently available.
 
 If none apply, flush any due local commits per [Automatic Pushes](#automatic-pushes) and report that no actionable task is currently available.
 

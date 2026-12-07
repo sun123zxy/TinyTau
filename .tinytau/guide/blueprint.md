@@ -24,9 +24,9 @@ For full details on the realization model, graph semantics, and CLI schema, see 
 `lake exe vbp query` reads the `_out/site/` index directly (instant JSON, no Lean recompilation; run `lake exe vbp build` first when sources changed). Drill down from coarse to fine instead of reading entire `Blueprint/` trees:
 
 1. **Overview & Next Target**:
-   - `lake exe vbp query stats` — global counts across states.
+   - `lake exe vbp query stats` — single-call site census (global counts by state/kind, plus `actionableCount`, `proseOnlyCount`, `readyProseCount`, and `unresolvedReferenceCount` on `VersoBlueprint ≥ 8ea1184`).
+   - `lake exe vbp query work-queue` — prioritized actionable queue (same ranking as the summary page's *Actionable priorities*) across ready prose-only and `sorry` nodes.
    - `lake exe vbp query prose-backlog` — prose-only nodes awaiting Lean statements (check `readyForFormalization` and `blockingDownstream`).
-   - `lake exe vbp query work-queue` — prioritized actionable queue across both prose-only and `sorry` nodes.
 
 2. **Dependency Frontier**:
    - `lake exe vbp query frontier <label>` — traverses `<label>`'s prerequisite closure, partitions dependencies into actionable / blocked / complete / unresolved, and lists concrete `nextActions`.
