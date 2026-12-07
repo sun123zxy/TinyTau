@@ -5,18 +5,18 @@ description: Determine the highest-priority actionable worker mode, execute it, 
 
 ## Determining Worker Mode (Priority Order)
 
-Human instructions take precedence over this default priority order. Otherwise, evaluate the modes below in order and pick the **first** one whose conditions hold.
+Human or supervisor instructions take precedence over this default priority order. Otherwise, evaluate the modes below in order and pick the **first** one whose conditions hold.
 
 Unless explicitly instructed by the user:
 
 - Except in `Bump` mode, do not modify Lean/Lake dependencies or toolchain pins (`lakefile.toml`, `lake-manifest.json`, `lean-toolchain`) and do not run `lake update`.
 - In `Sync` mode you may update `.tinytau/sync.yml`, human-generated `Blueprint/` files, `Blueprint.lean`, and `*AI.lean`. Otherwise, do not change `.tinytau/` or `.github/`.
 
-### [Fix](./fix.md)
+### [Fix](./worker/fix.md)
 
 Read `gh.fix-ci` from [`.tinytau/config.yml`](/.tinytau/config.yml). If enabled and `gh auth status` succeeds on a non-detached branch, inspect the latest CI run per [`guide/check.md`](/.tinytau/guide/check.md#checking-ci-status). If it is failing, trigger `Fix` first.
 
-### [Sync](./sync.md)
+### [Sync](./worker/sync.md)
 
 Read `human-repo`, `human-branch`, and `sync-min-interval` from [`.tinytau/config.yml`](/.tinytau/config.yml), and `human-commit-sha` from [`.tinytau/sync.yml`](/.tinytau/sync.yml). Fetch `<human-branch>` from `human-repo` to get `<latest-sha>` and `<latest-timestamp>`:
 
@@ -24,20 +24,20 @@ Read `human-repo`, `human-branch`, and `sync-min-interval` from [`.tinytau/confi
 - If `human-commit-sha` is not `null`, require `<latest-sha> != <human-commit-sha>` and `(<latest-timestamp> - <human-timestamp>) / 3600 >= sync-min-interval`.
 - If both conditions hold, trigger `Sync`.
 
-### [Bump](./bump.md)
+### [Bump](./worker/bump.md)
 
 Read `bump` from [`.tinytau/config.yml`](/.tinytau/config.yml). If `true`, query `v<major>.<minor>.<patch>` and `v<major>.<minor>.<patch>-rc<n>` tags on `TauCetiProject/TauCeti` (where `-rc1 < -rc2 < final`). Trigger `Bump` when either:
 
 - a strictly newer `TauCeti` tag (stable or RC) exists whose `lean-toolchain` is also supported by `VersoBlueprint` and `PandocVerso`; or
 - `VersoBlueprint` or `PandocVerso` has a newer compatible revision on the current `lean-toolchain` line that provides needed features or fixes.
 
-### [Feat](./feat.md)
+### [Feat](./worker/feat.md)
 
 Use `lake exe vbp query` per [`guide/blueprint.md`](/.tinytau/guide/blueprint.md) (`stats` → `work-queue` / `prose-backlog` → `frontier <label>`) to pick the highest-leverage actionable target—either formalizing a ready prose-only node or completing a `sorry` proof whose prerequisites are ready.
 
-### [Refactor](./refactor.md)
+### [Refactor](./worker/refactor.md)
 
-Use `Refactor` when there is a concrete cleanup or alignment task: explicit follow-ups left by a recent `Sync` or `Bump` commit (or noted in `*AI.lean`), duplicate/unused/obsolete Lean code (especially declarations now in Mathlib or Tau Ceti), doc–code drift, or when no actionable `Feat` target is currently available.
+Execute `Refactor` when directed by the supervisor or human (e.g., review feedback or explicit cleanup tasks), or as a fallback when no actionable `Feat` target is currently available and concrete cleanup remains (such as `Sync`/`Bump` follow-ups, duplicate/unused code, or doc–code drift).
 
 If none apply, flush any due local commits per [Automatic Pushes](#automatic-pushes) and report that no actionable task is currently available.
 

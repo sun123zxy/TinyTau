@@ -26,4 +26,4 @@ Inspect `git diff Blueprint/` for all changed human statements and labels:
 
 ## Verify and Commit
 
-Follow [`worker.md`](./worker.md#committing-work).
+Follow [`worker.md`](../worker.md#committing-work).

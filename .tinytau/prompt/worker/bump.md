@@ -27,4 +27,4 @@ Adopt a newer compatible `TauCeti` release (`<latest-upstream-tag>`, stable or `
    - Run `lake build` and fix minimal breaking changes in `<ProjectName>/` and `Blueprint/` (`*AI.lean` / `Blueprint.lean`).
    - Record any newly redundant local code in the commit message (or a brief note in the relevant `*AI.lean`) for a follow-up `Refactor` commit.
 
-4. **Verify & Commit**: Follow [`worker.md`](./worker.md#committing-work).
+4. **Verify & Commit**: Follow [`worker.md`](../worker.md#committing-work).

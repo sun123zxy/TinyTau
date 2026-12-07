@@ -57,10 +57,10 @@ To let your agent work autonomously, you can use a `/goal` like:
 /goal Loop as a TinyTau worker. Read `.tinytau/prompt/worker.md` again and follow the instructions. Autonomously formalize the entire blueprint until no actionable tasks are available.
 ```
 
-For more robustness, a supervisor agent can be used to monitor progress and intervene when necessary. For example:
+For more robustness, a supervisor agent can be used to monitor progress and intervene when necessary (see `.tinytau/prompt/supervisor.md`). For example:
 
 ```
-Formalize the entire blueprint by supervising a TinyTau worker agent. Don't do the work yourself: let your worker agent do the work. Your job is to monitor the progress, provide review / refactoring suggestions, and intervene when necessary.
+/goal Supervise a TinyTau worker agent following `.tinytau/prompt/supervisor.md`. Do not write code yourself: spawn and monitor a persistent worker agent following `.tinytau/prompt/worker.md`, review its commits against the rubrics, give refactoring guidance, and intervene when it drifts.
 ```
 
 ## Update
