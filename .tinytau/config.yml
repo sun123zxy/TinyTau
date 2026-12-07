@@ -3,7 +3,7 @@
 
 # Repository publishing Pandoc JSON AST releases (tag `ast-<human-commit-sha>`,
 # asset `ast.tar.gz`) for the human-authored mathematical writings.
-human-repo: lunaluteus/TinyTau
+human-repo: sun123zxy/TinyTau
 
 # Branch of human-repo tracked by Sync.
 human-branch: human-blueprint
