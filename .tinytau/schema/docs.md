@@ -6,8 +6,10 @@ description: Contract and annotated examples for organizing Library/, Blueprint/
 ## Layout and Ownership
 
 - **Human-generated files (strictly read-only for AI)**: every file under `Blueprint/` except `.lean` files whose stem ends with `AI` (synced mechanically per [`schema/pandoc.md`](/.tinytau/schema/pandoc.md)).
-- **AI-maintained blueprint files**: companion and supplementary modules under `Blueprint/` whose stem ends with `AI` (e.g. `Blueprint/ArithmeticAI.lean`, `Blueprint/Foundations/ExtraAI.lean`), plus the root `Blueprint.lean`.
-- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`.
+- **AI-maintained blueprint files**: any `.lean` modules under `Blueprint/` whose stem ends with `AI` (at any depth), plus the root `Blueprint.lean`. Organize them freely as needed—there is no required directory mirror or fixed naming hierarchy beyond the `*AI.lean` suffix.
+- **AI-maintained Lean library**: `<ProjectName>/` and `<ProjectName>.lean`, organized freely into modules and subdirectories as fits the mathematics.
+
+Illustrative minimal layout:
 
 ```text
 <ProjectName>/
@@ -58,9 +60,9 @@ end Library
 
 ## Connecting Declarations to the Blueprint
 
-- Attach Lean declarations and dependency edges to Blueprint labels from `Blueprint/*AI.lean` via `blueprint_attach` (`import PandocVerso`).
+- Attach Lean declarations and dependency edges to Blueprint labels from `*AI.lean` modules under `Blueprint/` via `blueprint_attach` (`import PandocVerso`).
 - Rely on project-wide `verso.blueprint.autoDeps` to infer `uses` / `proofUses` from attached Lean declarations; supply explicit `uses := [...]` or `proofUses := [...]` for unformalized nodes or informal dependencies not yet reflected in Lean.
-- When the human exposition needs intermediate stepping-stone lemmas (`:::lemma_ "lem-aux"`) or a missing informal proof (`:::proof "thm-main"`), add them in a `#doc (Manual)` block inside `Blueprint/<Topic>AI.lean` (or a standalone `Blueprint/<Area>/<Extra>AI.lean`) and `{include}` that module in `Blueprint.lean`.
+- When the human exposition needs intermediate stepping-stone lemmas (`:::lemma_ "lem-aux"`) or a missing informal proof (`:::proof "thm-main"`), add them in a `#doc (Manual)` block inside any `*AI.lean` module under `Blueprint/` (organized however best fits the project) and `{include}` that module in `Blueprint.lean`.
 
 ```lean
 -- Blueprint/ArithmeticAI.lean
