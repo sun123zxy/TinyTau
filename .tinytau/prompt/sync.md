@@ -17,9 +17,12 @@ description: Import the latest human AST release into Blueprint/ via sync.py and
 
 ## Realign AI Companion Modules (`*AI.lean`)
 
-- **Unchanged statement labels & meaning**: Leave existing `*AI.lean` modules untouched.
-- **Added or modified statements**: Update `*AI.lean` notes or supplementary lemmas if needed. Do **not** edit `<ProjectName>/` Lean files in a `Sync` commit; record any formalization discrepancies as a brief note in the relevant `*AI.lean` (or commit message) for a follow-up `Refactor` or `Feat` commit.
-- **Renamed or deleted human documents/labels**: Rename or prune obsolete `*AI.lean` references and `blueprint_attach` bindings directly in `Blueprint/*AI.lean` (no edits to `<ProjectName>/` needed).
+Inspect `git diff Blueprint/` for all changed human statements and labels:
+
+- **Unchanged statement labels & meaning** (including purely editorial/formatting edits): Leave existing `*AI.lean` attachments untouched.
+- **Modified statements whose mathematical meaning changed**: Do **not** edit `<ProjectName>/` Lean files in a `Sync` commit. Instead, **comment out** the stale `blueprint_attach` line in `*AI.lean` and write a concise inline comment right above it explaining *why* it was detached and *what follow-up is needed* (so `vbp` immediately demotes the node back to `prose-only` and queues it deterministically for the next `Feat` turn).
+- **Added statements**: Leave unattached for a follow-up `Feat` turn (or add brief notes/stepping-stone lemmas in `*AI.lean` if needed).
+- **Renamed or deleted human documents/labels**: Rename or prune obsolete `*AI.lean` references and `blueprint_attach` bindings directly in `Blueprint/*AI.lean` (no edits to `<ProjectName>/` needed; leave a brief note if obsolete declarations in `<ProjectName>/` should be cleaned up in a follow-up `Refactor`).
 
 ## Verify and Commit
 
