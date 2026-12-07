@@ -22,3 +22,7 @@ description: Supervise a persistent TinyTau worker agent without writing code di
 3. **Human Direction & Prioritization**:
    - Whenever the human gives new goals, preferences, or constraints, translate them into clear high-level priorities and focus areas for the worker.
    - Surface genuine blockers, mathematical ambiguities in human prose, or decisions that require human input concisely—do not bother the human with routine progress.
+4. **Upstream Human Error PRs (`gh.human-pr`)**:
+   - When formalization or review uncovers a **substantive error** in the human-authored writings (e.g., a false claim, missing hypothesis, counterexample, or inconsistent definition—not minor typos or style preferences), read `gh.human-pr` from [`.tinytau/config.yml`](/.tinytau/config.yml):
+     - If `true` and `gh` is authenticated: open a focused, well-evidenced PR against `human-repo` (`human-branch`) proposing the mathematical fix. Never edit the locally synced human files under `Blueprint/` directly—let `Sync` import the fix once merged upstream.
+     - If `false` (default) or `gh` is unavailable: do not open an upstream PR; report the issue concisely to the human and have the worker note the discrepancy in `*AI.lean`.

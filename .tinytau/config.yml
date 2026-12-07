@@ -41,6 +41,12 @@ gh:
   # Use 0 to push once active CI is complete without a time delay.
   push-min-interval: 60
 
+  # Whether the supervisor may open a PR against `human-repo` (`human-branch`)
+  # when formalization or review uncovers a substantive error in the
+  # human-authored writings (e.g., a false statement, missing hypothesis, or
+  # inconsistent definition). Disabled by default.
+  human-pr: false
+
 # Reference name for copyright and author headers at the top of Lean files.
 # Replace this placeholder during initialization.
 copyright-name: Your Name

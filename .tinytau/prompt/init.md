@@ -19,7 +19,7 @@ First read [`README.md`](/README.md), [`.tinytau/config.yml`](/.tinytau/config.y
 - **Pandoc 3.x & Python 3** *(Required for `Sync` and `compare-human`)*: Check `pandoc --version` (3.14 recommended) and `python3 --version`.
 - **Search (`rg` / `grep`)** *(Recommended)*: Check `rg --version` or `grep --version`.
 - **`lean-lsp-mcp`** *(Optional)*: Check whether `lean-lsp-mcp` is available for interactive Lean diagnostics.
-- **GitHub CLI (`gh`)** *(Optional)*: Check `gh --version` and `gh auth status` (enables `gh.fix-ci`, `gh.auto-push`, and authenticated AST release fetches for private `human-repo`).
+- **GitHub CLI (`gh`)** *(Optional)*: Check `gh --version` and `gh auth status` (enables `gh.fix-ci`, `gh.auto-push`, `gh.human-pr`, and authenticated AST release fetches for private `human-repo`).
 
 ## Report Format
 
