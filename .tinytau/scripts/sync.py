@@ -1,7 +1,36 @@
 #!/usr/bin/env python3
-"""Sync and verify human-authored Pandoc JSON AST releases under Blueprint/."""
+"""Sync and verify human-authored Pandoc JSON AST releases under Blueprint/.
+
+Subcommands
+-----------
+sync [--sha <40-hex>] [--tarball <path>] [--writer <path>]
+    1. Resolves the target upstream commit SHA (from --sha, or the tip of
+       `human-branch` on `human-repo` in `.tinytau/config.yml`).
+    2. Downloads `ast.tar.gz` from GitHub release tag `ast-<sha>` (verifying
+       that the git tag, after dereferencing annotated tags, points to `<sha>`)
+       and computes its `sha256:` digest. Authentication uses `GITHUB_TOKEN`,
+       `GH_TOKEN`, or `gh auth token` if available (optional for public repos).
+    3. Safely extracts the archive (rejecting symlinks and path traversal),
+       reads `manifest.json` (`documents` list), and converts each `.json` AST
+       to a Lean module under `Blueprint/` using `pandoc --from=json` and the
+       `verso-blueprint.lua` writer locked in `.lake/packages/PandocVerso/`
+       (or fetched from `lake-manifest.json` if `.lake/` is absent). Path
+       segments are UpperCamelCased; `*AI.lean` stems are reserved for AI.
+    4. Copies non-document assets from the archive verbatim under `Blueprint/`
+       (rejecting collisions with generated `.lean` modules or `*AI.lean`).
+    5. Replaces all human-generated files under `Blueprint/` while preserving
+       every `*AI.lean` file at any depth, prunes empty directories, and writes
+       `human-commit-sha` and `human-ast-checksum` to `.tinytau/sync.yml`.
+
+check [--tarball <path>] [--writer <path>]
+    Re-downloads and re-renders the release locked in `.tinytau/sync.yml`,
+    verifies the `ast.tar.gz` sha256 digest, and checks byte-for-byte equality
+    against all non-`*AI.lean` files currently under `Blueprint/` (failing on
+    any missing, extra, or modified human-generated file).
+"""
 
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -22,6 +51,7 @@ BLUEPRINT_DIR = ROOT / "Blueprint"
 DEFAULT_WRITER = ROOT / ".lake/packages/PandocVerso/filters/verso-blueprint.lua"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
+HTTP_TIMEOUT = 30
 
 
 class SyncError(RuntimeError):
@@ -40,13 +70,19 @@ def read_simple_yaml(path: Path) -> dict[str, str | None]:
     return data
 
 
-def github_headers(accept: str = "application/vnd.github+json") -> dict[str, str]:
-    headers = {"Accept": accept, "User-Agent": "tinytau-sync"}
+@lru_cache(maxsize=1)
+def github_token() -> str | None:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token and shutil.which("gh"):
         r = subprocess.run(["gh", "auth", "token"], text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         if r.returncode == 0 and r.stdout.strip():
             token = r.stdout.strip()
+    return token or None
+
+
+def github_headers(accept: str = "application/vnd.github+json") -> dict[str, str]:
+    headers = {"Accept": accept, "User-Agent": "tinytau-sync"}
+    token = github_token()
     if token:
         headers["Authorization"] = f"Bearer {token}"
     return headers
@@ -55,10 +91,12 @@ def github_headers(accept: str = "application/vnd.github+json") -> dict[str, str
 def github_json(url: str) -> dict:
     req = urllib.request.Request(url, headers=github_headers())
     try:
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         raise SyncError(f"GitHub API {e.code} for {url}: {e.read().decode('utf-8', 'replace')[:200]}") from e
+    except urllib.error.URLError as e:
+        raise SyncError(f"network error for {url}: {e.reason}") from e
 
 
 def resolve_branch_sha(repo: str, branch: str) -> str:
@@ -86,8 +124,13 @@ def download_release_tarball(repo: str, sha: str, dest: Path) -> str:
         raise SyncError(f"release {tag} on {repo} has no ast.tar.gz asset")
 
     req = urllib.request.Request(assets[0]["url"], headers=github_headers("application/octet-stream"))
-    with urllib.request.urlopen(req) as resp:
-        raw = resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as e:
+        raise SyncError(f"GitHub asset download {e.code} for {tag}: {e.read().decode('utf-8', 'replace')[:200]}") from e
+    except urllib.error.URLError as e:
+        raise SyncError(f"network error downloading ast.tar.gz for {tag}: {e.reason}") from e
     dest.write_bytes(raw)
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
@@ -119,7 +162,10 @@ def safe_extract(tarball: Path, work: Path) -> None:
             target = (work / member.name).resolve()
             if not target.is_relative_to(work.resolve()):
                 raise SyncError(f"archive path escapes extraction directory: {member.name!r}")
-        tf.extractall(work, filter="data")
+        if hasattr(tarfile, "data_filter"):
+            tf.extractall(work, filter="data")
+        else:
+            tf.extractall(work)
 
 
 def resolve_writer(explicit: str | None, work: Path) -> Path:
@@ -199,6 +245,10 @@ def render_tarball(tarball: Path, explicit_writer: str | None, out_dir: Path) ->
             rel = PurePosixPath(path.relative_to(extract_dir).as_posix())
             if rel == PurePosixPath("manifest.json") or rel in doc_set:
                 continue
+            if is_ai_file(rel):
+                raise SyncError(f"archive asset {rel.as_posix()!r} collides with reserved *AI.lean suffix")
+            if rel in seen_mods:
+                raise SyncError(f"archive asset {rel.as_posix()!r} collides with generated module from {seen_mods[rel]!r}")
             dest = out_dir / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(path.read_bytes())
@@ -269,6 +319,8 @@ def cmd_check(args: argparse.Namespace) -> None:
 
 
 def cmd_sync(args: argparse.Namespace) -> None:
+    if args.sha and not SHA_RE.match(args.sha):
+        raise SyncError(f"invalid --sha {args.sha!r}: expected 40 lowercase hex characters")
     cfg = read_simple_yaml(CONFIG_PATH)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
