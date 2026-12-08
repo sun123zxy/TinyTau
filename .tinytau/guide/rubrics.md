@@ -1,11 +1,11 @@
 ---
 name: Formalization Quality Rubrics
-description: Quality standards for worker self-checks and supervisor review of Lean 4 formalizations and Blueprint updates, synthesizing Tau Ceti rubrics and Mathlib style guidelines.
+description: Quality standards for Lean 4 formalizations and Blueprint updates.
 ---
 
 Use these rubrics for pre-commit self-checks and supervisor audits ([`supervisor/review.md`](/.tinytau/prompt/supervisor/review.md)). Passing [`guide/check.md`](/.tinytau/guide/check.md) verifies kernel soundness, not mathematical faithfulness or library quality.
 
-## Part I: Integrity Rubrics (Blocking)
+## Integrity Rubrics (Blocking)
 
 ### Correctness and Faithfulness (`correctness`)
 
@@ -39,15 +39,14 @@ Inspect every definition and theorem adversarially for counterexamples, vacuous 
 
 ---
 
-## Part II: Engineering & Style Rubrics
+## Engineering & Style Rubrics
 
 ### Public API & Automation Surface (`api-design`)
 
-- **Visibility**: Keep general, standalone infrastructure `public` in its canonical module and proof-internal helpers `private`. Avoid `@[expose]` unless consumers must unfold or compute with the definition.
-- **Extensionality**: Avoid unconstrained free data in bundled structures; annotate core structures with `@[ext, grind ext]` where appropriate.
-- **Automation-Friendly API (`grind` / `simp`)**:
-  - Tag clean algebraic, structural, and evaluation equations with `@[simp, grind =]` (or `@[grind =]`) so downstream proofs close routine steps without unfolding definitions.
-  - **Hide Automation-Breaking Unfoldings**: Do not tag unfoldings that degrade automation (e.g. `Finset.sum` / `∑`, complex `dite` chains) with `@[simp]` or `@[grind]`; expose clean algebraic lemmas instead, and keep a separate untagged unfolding lemma (e.g. `foo_eq_sum`) when the raw form is needed.
+- **Definitions & Visibility**: Weigh `def` (abstraction barrier), `abbrev` (transparent alias inheriting instances), and `structure` (named fields and extensionality) based on whether downstream code should see through the definition. Keep general infrastructure `public` in its canonical module and proof-internal helpers `private`, and weigh `@[expose]` carefully (avoid exposing unless consumers must unfold or compute with the definition).
+- **Typeclasses vs. Structures**: Weigh `class` against explicit `structure` (see [Baanen 2022](https://arxiv.org/abs/2202.01629)): use typeclasses only for canonical, essentially unique structure on a type (preferring mixin/unbundled designs that avoid diamonds and search loops), and pass explicit `structure` arguments when multiple instances can coexist on the same type or the data is non-canonical.
+- **Extensionality**: Avoid unconstrained free data in bundled structures; annotate core structures with `@[ext]` / `@[grind ext]` where appropriate.
+- **Automation Annotations (`simp` / `grind`)**: Design lemma sets deliberately for proof automation, respecting the difference between `simp` (normal-form rewriting) and `grind` (congruence closure and case splitting) per the [Lean `grind` annotation guideline](https://lean-lang.org/doc/reference/latest/The--grind--tactic/Annotating-Libraries-for--grind/): annotate clean interface lemmas rather than raw unfoldings that bloat or degrade automation, and avoid overlapping redundant annotations.
 
 ### Generality (`generality`)
 
