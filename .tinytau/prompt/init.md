@@ -17,7 +17,7 @@ Before speaking to the user, read [`README.md`](/README.md), [`.tinytau/config.y
 
 ### Repository & Upstream Access
 
-- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, `git branch --show-current`, and `git remote -v`. Check whether the current branch is listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), and if `gh.auto-push` is `true`, check for an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
+- **Git & Checkout** *(Required)*: Run `git --version`, `git status`, `git branch --show-current`, and `git remote -v`. Check whether the current branch is listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), whether any other workflow in `.github/workflows/` also deploys to GitHub Pages (`actions/deploy-pages`, `environment: github-pages`, or a `gh-pages` branch deploy), and if `gh.auto-push` is `true`, check for an upstream tracking branch (`git rev-parse --abbrev-ref --symbolic-full-name @{u}`).
 - **TinyTau Config** *(Required for `Sync`)*: Check whether [`.tinytau/config.yml`](/.tinytau/config.yml) still contains sample placeholders, and resolve the `<human-branch>` tip commit `<sha>` on `<human-repo>` (via `gh api repos/<human-repo>/commits/<human-branch> --jq .sha` if `gh` is authenticated, or `git ls-remote https://github.com/<human-repo>.git refs/heads/<human-branch>`).
 - **Upstream AST Release** *(Required for `Sync`)*: Check against [`schema/pandoc.md`](/.tinytau/schema/pandoc.md) whether release tag `ast-<sha>` exists for the `<human-branch>` tip on `<human-repo>` and contains an `ast.tar.gz` asset (e.g., via `gh release view ast-<sha> -R <human-repo> --json tagName,assets` or the GitHub Releases API), and if missing, whether any older `ast-*` releases exist.
 - **Upstream `TauCeti` Tags** *(Required when `bump: true`)*: Check `git ls-remote --tags --refs https://github.com/TauCetiProject/TauCeti.git "refs/tags/v*"`.
@@ -43,7 +43,7 @@ Walk the user through these steps in order:
 3. **CI & GitHub Pages**
    - If the current branch is not listed under `on.push.branches` in [`.github/workflows/ci.yml`](/.github/workflows/ci.yml), ask whether to add it.
    - If `gh.auto-push` is `true` and no upstream tracking branch (`@{u}`) is set, remind or help configure it.
-   - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also note the `github-pages` environment's deployment branch policy so the `Pages` job is allowed to deploy that branch.
+   - Remind the user to enable GitHub Pages (**Settings → Pages → Source: GitHub Actions**). If deploying from a non-default branch, also note the `github-pages` environment's deployment branch policy so the `Pages` job is allowed to deploy that branch. If another workflow in `.github/workflows/` also deploys to GitHub Pages, flag the conflict and ask whether to disable that deployment or remove the `pages` job in `ci.yml` so they do not overwrite each other.
 4. **Lean Library *(Optional)***
    - Ask whether to keep the default `Library` name or rename it to an UpperCamelCase `<ProjectName>`.
    - If renaming: update `name`, `defaultTargets`, `weak.verso.blueprint.project`, and `[[lean_lib]] name` in `lakefile.toml`; rename `Library.lean` / `Library/` to `<ProjectName>.lean` / `<ProjectName>/` and update imports in `Blueprint.lean`. Keep at least one non-empty declaration in the library root so `lean-action`'s `axiom-audit` passes on the first push.
